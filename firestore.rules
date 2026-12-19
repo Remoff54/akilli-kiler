@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Akıllı Kiler – Firestore güvenlik kuralları (Sürüm 0.4)
+// Bu metni Firebase konsolu → Firestore Database → Kurallar (Rules) sekmesine yapıştır → Yayınla.
+//
+// Veri yapısı:
+//   kullanicilar/{uid}/profil/bilgi      -> rumuz, oluşturma tarihi
+//   kullanicilar/{uid}/urunler/{urunId}  -> dolaptaki ürünler
+//   kullanicilar/{uid}/gecmis/{kayitId}  -> tüketilen / atılan ürünler
+//
+// Kurallar:
+//   - Herkes SADECE kendi hesabının verisini okuyup yazabilir
+//     (request.auth.uid, giriş yapan kullanıcının kimliğidir).
+//   - Başka kullanıcıların verisi ve kullanıcı listesi hiçbir şekilde okunamaz.
+//   - Belirtilen üç koleksiyon dışında hiçbir şey yazılamaz.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /kullanicilar/{uid}/{koleksiyon}/{belge} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid
+                         && koleksiyon in ['profil', 'urunler', 'gecmis'];
+    }
+  }
+}

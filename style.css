@@ -1,0 +1,213 @@
+/* ================= AKILLI KİLER – STİL ================= */
+:root {
+  --yesil: #2e7d32;
+  --acik-yesil: #e8f5e9;
+  --kirmizi: #c62828;
+  --turuncu: #ef6c00;
+  --sari: #f9a825;
+  --gri: #757575;
+  --zemin: #f5f5f5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--zemin);
+  color: #212121;
+  padding-bottom: 80px; /* alt menü için boşluk */
+}
+
+header {
+  background: var(--yesil);
+  color: white;
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+header h1 { margin: 0; font-size: 1.4rem; }
+.istatistik { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+main { padding: 12px; max-width: 600px; margin: 0 auto; }
+
+/* Sayfa geçişleri */
+.sayfa { display: none; }
+.sayfa.aktif { display: block; }
+.gizli { display: none !important; }
+
+/* ---------- Filtre düğmeleri ---------- */
+.filtreler { display: flex; gap: 8px; margin-bottom: 12px; }
+.filtre {
+  flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 20px;
+  background: white; font-size: 0.9rem;
+}
+.filtre.secili { background: var(--yesil); color: white; border-color: var(--yesil); }
+
+/* ---------- Ürün listesi ---------- */
+#urun-listesi { list-style: none; padding: 0; margin: 0; }
+
+.urun {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-left: 6px solid var(--yesil);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+/* Kalan güne göre renkler */
+.urun.gecti   { border-left-color: #000; background: #fafafa; }
+.urun.kritik  { border-left-color: var(--kirmizi); }
+.urun.yakin   { border-left-color: var(--turuncu); }
+.urun.dikkat  { border-left-color: var(--sari); }
+
+.urun-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.urun-adi { font-weight: 600; font-size: 1.05rem; }
+.kalan { font-weight: 700; white-space: nowrap; }
+.gecti .kalan  { color: #000; }
+.kritik .kalan { color: var(--kirmizi); }
+.yakin .kalan  { color: var(--turuncu); }
+.dikkat .kalan { color: #b58100; }
+
+.urun-detay { color: var(--gri); font-size: 0.85rem; margin: 4px 0 8px; }
+
+.urun-butonlar { display: flex; gap: 6px; flex-wrap: wrap; }
+.urun-butonlar button {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid #ddd;
+  background: white; font-size: 0.85rem;
+}
+.btn-tukettim { border-color: var(--yesil) !important; color: var(--yesil); }
+.btn-attim    { border-color: var(--kirmizi) !important; color: var(--kirmizi); }
+
+.bos-mesaj { text-align: center; color: var(--gri); margin-top: 40px; }
+
+/* ---------- Form ---------- */
+form label { display: block; font-weight: 600; margin: 14px 0 6px; }
+form input[type="text"], form input:not([type]), form input[type="date"], form input[type="number"] {
+  width: 100%; padding: 12px; font-size: 1rem;
+  border: 1px solid #ccc; border-radius: 10px; background: white;
+}
+
+.secim-grubu { display: flex; gap: 8px; }
+.secim { flex: 1; margin: 0 !important; font-weight: normal !important; }
+.secim input { display: none; }
+.secim span {
+  display: block; text-align: center; padding: 10px 6px;
+  border: 1px solid #ccc; border-radius: 10px; background: white; font-size: 0.9rem;
+}
+.secim input:checked + span { background: var(--yesil); color: white; border-color: var(--yesil); }
+
+.onay-kutusu { display: flex !important; align-items: center; gap: 8px; }
+.onay-kutusu input { width: 22px; height: 22px; }
+
+.bilgi-kutusu {
+  background: var(--acik-yesil); border-radius: 10px; padding: 10px;
+  margin-top: 8px; font-size: 0.9rem;
+}
+.uyari {
+  background: #fff3e0; border-left: 4px solid var(--turuncu);
+  border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 0.9rem;
+}
+.tahmin-sonucu { font-weight: 600; color: var(--yesil); min-height: 1.2em; }
+
+.ana-buton {
+  width: 100%; padding: 14px; margin-top: 8px; font-size: 1.1rem;
+  background: var(--yesil); color: white; border: none; border-radius: 12px;
+}
+
+/* ---------- Alt menü ---------- */
+nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  display: flex; background: white; border-top: 1px solid #ddd;
+}
+.menu {
+  flex: 1; padding: 16px; border: none; background: white; font-size: 1rem; color: var(--gri);
+}
+.menu.secili { color: var(--yesil); font-weight: 700; }
+
+/* ---------- Kur butonu ---------- */
+.kur-butonu {
+  position: absolute; top: 14px; right: 64px;
+  background: white; color: var(--yesil); border: none;
+  border-radius: 20px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+}
+
+/* =========================================================
+   BİLGİSAYAR GÖRÜNÜMÜ (Windows / Mac, geniş ekran)
+   Ekran 900px'den genişse liste ve ekleme formu yan yana görünür,
+   alt menüye gerek kalmaz.
+   ========================================================= */
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+  header { padding: 18px 32px; }
+  header h1 { font-size: 1.6rem; }
+
+  main {
+    max-width: 1150px;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    padding: 24px 32px;
+    align-items: start;
+  }
+
+  .sayfa, .sayfa.aktif { display: block; }   /* iki sayfa da hep görünür */
+  nav { display: none; }
+
+  #sayfa-ekle {
+    background: white; border-radius: 16px; padding: 4px 20px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  #sayfa-ekle::before {
+    content: "➕ Ürün Ekle"; display: block;
+    font-size: 1.2rem; font-weight: 700; margin: 16px 0 4px; color: var(--yesil);
+  }
+
+  .urun { padding: 14px 18px; }
+  .urun-butonlar button, .filtre, .secim span, .ana-buton { cursor: pointer; }
+  .urun-butonlar button:hover { background: #f0f0f0; }
+  .ana-buton:hover { filter: brightness(1.1); }
+}
+
+/* ---------- Ayarlar butonu ---------- */
+.ayarlar-butonu {
+  position: absolute; top: 12px; right: 12px;
+  background: rgba(255,255,255,0.2); border: none; color: white;
+  font-size: 1.3rem; width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+}
+
+/* ---------- Giriş ekranı ---------- */
+.giris-ekrani {
+  position: fixed; inset: 0; z-index: 50;
+  background: linear-gradient(160deg, var(--yesil), #1b5e20);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  overflow-y: auto;
+}
+.giris-kart {
+  background: white; border-radius: 16px; padding: 22px;
+  width: 100%; max-width: 400px; box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+.giris-kart h2 { margin: 0 0 14px; color: var(--yesil); text-align: center; }
+.giris-kart label { display: block; font-weight: 600; margin: 12px 0 6px; }
+.giris-kart input {
+  width: 100%; padding: 12px; font-size: 1rem;   /* 16px: iPhone'da yakınlaştırmayı engeller */
+  border: 1px solid #ccc; border-radius: 10px;
+}
+.giris-kart input:focus { outline: 2px solid var(--yesil); border-color: var(--yesil); }
+.sekmeler { display: flex; background: var(--zemin); border-radius: 12px; padding: 4px; gap: 4px; }
+.sekme {
+  flex: 1; padding: 10px; border: none; border-radius: 9px;
+  background: transparent; font-size: 0.95rem; color: var(--gri); cursor: pointer;
+}
+.sekme.secili { background: white; color: var(--yesil); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.giris-aciklama { font-size: 0.9rem; color: var(--gri); margin: 12px 0 0; }
+.giris-not { font-size: 0.8rem; color: var(--turuncu); margin: 6px 0 0; }
+.giris-mesaj { color: var(--kirmizi); min-height: 1.2em; font-size: 0.9rem; text-align: center; }
+.giris-mesaj.iyi { color: var(--yesil); }
+.ana-buton:disabled { opacity: 0.6; }
+.ana-buton, .sekme { cursor: pointer; }
+
+/* Telefonun çentik / alt çubuk alanlarına taşmasın (iPhone ana ekrandan açınca) */
+header { padding-top: max(16px, env(safe-area-inset-top)); }
+nav { padding-bottom: env(safe-area-inset-bottom); }

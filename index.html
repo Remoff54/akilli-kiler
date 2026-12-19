@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="description" content="Son kullanma tarihi takibi ve tazelik tahminiyle gıda israfını azaltan uygulama">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Akıllı Kiler">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Akıllı Kiler</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ÜST BAŞLIK -->
+  <header>
+    <h1>🥫 Akıllı Kiler</h1>
+    <button id="kur-butonu" class="kur-butonu gizli">💻 Uygulamayı kur</button>
+    <p id="istatistik" class="istatistik"></p>
+    <p id="hesap-bilgisi" class="istatistik gizli"></p>
+    <button id="ayarlar-butonu" class="ayarlar-butonu" title="Hesap">👤</button>
+  </header>
+
+  <!-- ============ GİRİŞ EKRANI (bulut modunda, giriş yapılmamışsa) ============ -->
+  <div id="giris-ekrani" class="giris-ekrani gizli">
+    <form id="giris-formu" class="giris-kart" autocomplete="on">
+      <h2>🥫 Akıllı Kiler</h2>
+
+      <div class="sekmeler">
+        <button type="button" class="sekme secili" data-mod="giris">Giriş yap</button>
+        <button type="button" class="sekme" data-mod="kayit">Hesap oluştur</button>
+      </div>
+
+      <p id="giris-aciklama" class="giris-aciklama">Rumuzun ve şifrenle gir. Telefondan, bilgisayardan veya tabletten aynı dolabı görürsün.</p>
+
+      <label for="giris-rumuz">Rumuz</label>
+      <input id="giris-rumuz" name="username" autocomplete="username" autocapitalize="none"
+             spellcheck="false" placeholder="Örn: omer_42" required>
+
+      <label for="giris-sifre">Şifre</label>
+      <input id="giris-sifre" name="password" type="password" autocomplete="current-password"
+             placeholder="En az 6 karakter" required>
+
+      <div id="sifre-tekrar-alani" class="gizli">
+        <label for="giris-sifre2">Şifre (tekrar)</label>
+        <input id="giris-sifre2" type="password" autocomplete="new-password">
+        <p class="giris-not">⚠️ Şifreni unutma: e-posta istemediğimiz için şifre sıfırlanamaz.</p>
+      </div>
+
+      <button type="submit" id="giris-butonu" class="ana-buton">🔑 Giriş yap</button>
+      <p id="giris-mesaj" class="giris-mesaj"></p>
+    </form>
+  </div>
+
+  <main>
+    <!-- ============ SAYFA 1: DOLABIM (ürün listesi) ============ -->
+    <section id="sayfa-liste" class="sayfa aktif">
+      <div class="filtreler">
+        <button class="filtre secili" data-filtre="hepsi">Tümü</button>
+        <button class="filtre" data-filtre="buzdolabi">🧊 Buzdolabı</button>
+        <button class="filtre" data-filtre="kiler">🏠 Kiler</button>
+      </div>
+      <ul id="urun-listesi"></ul>
+      <p id="bos-mesaj" class="bos-mesaj">Henüz ürün yok. Aşağıdan <b>➕ Ekle</b>'ye dokun.</p>
+    </section>
+
+    <!-- ============ SAYFA 2: ÜRÜN EKLE ============ -->
+    <section id="sayfa-ekle" class="sayfa">
+      <form id="ekle-formu" autocomplete="off">
+
+        <label for="urun-adi">Ürün adı</label>
+        <input id="urun-adi" list="urun-onerileri" placeholder="Örn: Domates, Yoğurt..." required>
+        <datalist id="urun-onerileri"></datalist>
+
+        <!-- Veritabanında bulunan ürün için bilgi kutusu -->
+        <div id="bilgi-kutusu" class="bilgi-kutusu gizli"></div>
+
+        <label>Nereye koyuyorsun?</label>
+        <div class="secim-grubu">
+          <label class="secim"><input type="radio" name="yer" value="buzdolabi" checked><span>🧊 Buzdolabı</span></label>
+          <label class="secim"><input type="radio" name="yer" value="kiler"><span>🏠 Kiler (oda sıcaklığı)</span></label>
+        </div>
+        <div id="yer-uyarisi" class="uyari gizli"></div>
+
+        <!-- Sadece taze ürünlerde görünür -->
+        <div id="olgunluk-alani" class="gizli">
+          <label>Olgunluk durumu</label>
+          <div class="secim-grubu">
+            <label class="secim"><input type="radio" name="olgunluk" value="ham"><span>Ham</span></label>
+            <label class="secim"><input type="radio" name="olgunluk" value="olgun" checked><span>Olgun</span></label>
+            <label class="secim"><input type="radio" name="olgunluk" value="cokOlgun"><span>Çok olgun</span></label>
+          </div>
+        </div>
+
+        <label for="skt" id="skt-etiketi">Son kullanma tarihi (SKT)</label>
+        <input type="date" id="skt">
+
+        <label class="onay-kutusu">
+          <input type="checkbox" id="acildi">
+          <span id="acildi-etiketi">Kapağı açıldı</span>
+        </label>
+
+        <div id="acilis-alani" class="gizli">
+          <label for="acilis-tarihi">Açılış tarihi</label>
+          <input type="date" id="acilis-tarihi">
+          <label for="acildiktan-gun">Açıldıktan sonra kaç gün içinde tüketilmeli?</label>
+          <input type="number" id="acildiktan-gun" min="0" placeholder="Etikette yazıyorsa onu gir">
+        </div>
+
+        <label for="miktar">Miktar (isteğe bağlı)</label>
+        <input id="miktar" placeholder="Örn: 1 kg, 2 adet, yarım kavanoz">
+
+        <p id="tahmin-sonucu" class="tahmin-sonucu"></p>
+
+        <button type="submit" class="ana-buton">Kaydet</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ALT MENÜ -->
+  <nav>
+    <button class="menu secili" data-sayfa="sayfa-liste">📋 Dolabım</button>
+    <button class="menu" data-sayfa="sayfa-ekle">➕ Ekle</button>
+  </nav>
+
+  <!-- Firebase (bulut veritabanı) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-ayar.js"></script>
+
+  <script src="urunler.js"></script>
+  <script src="veri.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
