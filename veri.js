@@ -1,10 +1,10 @@
 // =============================================================
-// AKILLI KİLER – VERİ KATMANI (Sürüm 0.4)
+// AKILLI KİLER – VERİ KATMANI (Sürüm 0.6)
 // =============================================================
 // Uygulama iki modda çalışabilir:
 //
 //  1) BULUT MODU (Firebase ayarları girildiyse):
-//     Kullanıcı RUMUZ + ŞİFRE ile giriş yapar (oyunlardaki gibi).
+//     Kullanıcı E-POSTA (ya da RUMUZ) + ŞİFRE ile giriş yapar.
 //     Aynı rumuzla giren her cihaz (telefon, bilgisayar, tablet) aynı listeyi
 //     ANLIK olarak görür ve kaldığı yerden devam eder.
 //     Bir kez giriş yapınca cihaz hatırlar; her açılışta şifre sorulmaz.
@@ -20,7 +20,7 @@
 //   Firebase aynı e-postayla ikinci hesap açtırmadığı için rumuzlar benzersizdir.
 //
 // Veri yapısı (Firestore):
-//   kullanicilar/{uid}/profil/bilgi      -> rumuz, oluşturma tarihi
+//   kullanicilar/{uid}/profil/bilgi      -> rumuz / e-posta, oluşturma tarihi
 //   kullanicilar/{uid}/urunler/{urunId}  -> dolaptaki ürünler
 //   kullanicilar/{uid}/gecmis/{kayitId}  -> tüketilen / atılan ürünler
 //
@@ -90,18 +90,34 @@ function rumuzdanEposta(r) {
   return `${r}@${RUMUZ_ALAN_ADI}`;
 }
 
+// Ekranda gösterilecek ad: rumuz hesabında rumuz, e-posta hesabında e-postanın kendisi
 function epostadanRumuz(eposta) {
-  return eposta ? eposta.split("@")[0] : "";
+  if (!eposta) return "";
+  return eposta.endsWith("@" + RUMUZ_ALAN_ADI) ? eposta.split("@")[0] : eposta;
+}
+
+// Giriş kutusuna yazılanı çöz: içinde @ varsa gerçek e-posta, yoksa rumuz
+function kimlikCoz(girilen) {
+  const metin = girilen.trim();
+  if (metin.includes("@")) {
+    const eposta = metin.toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta)) throw new Error("E-posta adresi geçersiz.");
+    return { eposta, gorunen: eposta, gercekEposta: true };
+  }
+  const r = rumuzDuzenle(metin);
+  const hata = rumuzKontrol(r);
+  if (hata) throw new Error(hata);
+  return { eposta: rumuzdanEposta(r), gorunen: r, gercekEposta: false };
 }
 
 // Firebase hata kodlarını Türkçe mesaja çevir
 function girisHatasi(e) {
   const mesajlar = {
-    "auth/invalid-credential": "Rumuz veya şifre yanlış.",
-    "auth/wrong-password": "Rumuz veya şifre yanlış.",
-    "auth/user-not-found": "Bu rumuzla bir hesap yok. Önce “Hesap oluştur” de.",
-    "auth/invalid-email": "Rumuz geçersiz.",
-    "auth/email-already-in-use": "Bu rumuz alınmış. Başka bir rumuz seç.",
+    "auth/invalid-credential": "E-posta/rumuz veya şifre yanlış.",
+    "auth/wrong-password": "E-posta/rumuz veya şifre yanlış.",
+    "auth/user-not-found": "Böyle bir hesap yok. Önce “Hesap oluştur” de.",
+    "auth/invalid-email": "E-posta veya rumuz geçersiz.",
+    "auth/email-already-in-use": "Bu e-posta veya rumuz zaten kullanılıyor.",
     "auth/weak-password": "Şifre en az 6 karakter olmalı.",
     "auth/too-many-requests": "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.",
     "auth/network-request-failed": "İnternet bağlantısı yok. Giriş için internet gerekli.",
@@ -143,15 +159,13 @@ async function bulutuBaslat(girisDegisti) {
 
 // ------------------ GİRİŞ / HESAP OLUŞTURMA / ÇIKIŞ ------------------
 
-async function hesapOlustur(girilenRumuz, sifre) {
-  const r = rumuzDuzenle(girilenRumuz);
-  const hata = rumuzKontrol(r);
-  if (hata) throw new Error(hata);
+async function hesapOlustur(girilen, sifre) {
+  const k = kimlikCoz(girilen);
   if (sifre.length < 6) throw new Error("Şifre en az 6 karakter olmalı.");
 
   let sonuc;
   try {
-    sonuc = await firebase.auth().createUserWithEmailAndPassword(rumuzdanEposta(r), sifre);
+    sonuc = await firebase.auth().createUserWithEmailAndPassword(k.eposta, sifre);
   } catch (e) {
     throw new Error(girisHatasi(e));
   }
@@ -159,7 +173,8 @@ async function hesapOlustur(girilenRumuz, sifre) {
   const yol = db.collection("kullanicilar").doc(sonuc.user.uid);
   const toplu = db.batch();
   toplu.set(yol.collection("profil").doc("bilgi"), {
-    rumuz: r,
+    rumuz: k.gercekEposta ? null : k.gorunen,
+    eposta: k.gercekEposta ? k.eposta : null,
     olusturma: new Date().toISOString(),
   });
 
@@ -174,18 +189,31 @@ async function hesapOlustur(girilenRumuz, sifre) {
     yerelDolap = [];
     yerelGecmis = [];
   }
-  return r;
+  return k.gorunen;
 }
 
-async function girisYap(girilenRumuz, sifre) {
-  const r = rumuzDuzenle(girilenRumuz);
-  if (!r || !sifre) throw new Error("Rumuz ve şifreyi gir.");
+async function girisYap(girilen, sifre) {
+  const k = kimlikCoz(girilen);
   try {
-    await firebase.auth().signInWithEmailAndPassword(rumuzdanEposta(r), sifre);
+    await firebase.auth().signInWithEmailAndPassword(k.eposta, sifre);
   } catch (e) {
     throw new Error(girisHatasi(e));
   }
-  return r;
+  return k.gorunen;
+}
+
+// Şifremi unuttum: sadece e-postayla açılan hesaplarda çalışır
+async function sifreSifirla(girilen) {
+  if (!girilen.trim()) throw new Error("Önce hesabını açtığın e-posta adresini yaz.");
+  const k = kimlikCoz(girilen);
+  if (!k.gercekEposta) throw new Error("Rumuzla açılan hesapların şifresi sıfırlanamaz.");
+  firebase.auth().languageCode = "tr";   // e-posta Türkçe gelsin
+  try {
+    await firebase.auth().sendPasswordResetEmail(k.eposta);
+  } catch (e) {
+    throw new Error(girisHatasi(e));
+  }
+  return k.eposta;
 }
 
 async function cikisYap() {
@@ -274,6 +302,22 @@ function veriUrunKaldir(id, gecmisKaydi) {
     gecmis.push(gecmisKaydi);
     kaydet(ANAHTAR_GECMIS, gecmis);
     dolap = dolap.filter((u) => u.id !== id);
+    kaydet(ANAHTAR_URUNLER, dolap);
+    listeyiCiz();
+  }
+}
+
+// "Geri al": yanlışlıkla tüketildi/atıldı denen ürünü dolaba koy, geçmiş kaydını sil
+function veriKaldirmayiGeriAl(urun) {
+  if (bulutta()) {
+    const toplu = db.batch();
+    toplu.set(kullaniciYolu().collection("urunler").doc(urun.id), urun);
+    toplu.delete(kullaniciYolu().collection("gecmis").doc(urun.id));
+    toplu.commit();
+  } else {
+    gecmis = gecmis.filter((g) => g.id !== urun.id);
+    kaydet(ANAHTAR_GECMIS, gecmis);
+    dolap.push(urun);
     kaydet(ANAHTAR_URUNLER, dolap);
     listeyiCiz();
   }

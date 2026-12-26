@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#2e7d32">
+  <meta name="theme-color" content="#eaf0ea">
   <meta name="description" content="Son kullanma tarihi takibi ve tazelik tahminiyle gıda israfını azaltan uygulama">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,34 +13,51 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- Ayarlar + tema: sayfa çizilmeden önce çalışır ki koyu temada beyaz ekran parlamasın -->
+  <script src="ayarlar.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-sayfa="sayfa-liste">
+
+  <!-- SİMGELER (tek yerden, her iki temada da yazı rengini alır) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="s-dolap" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M8.5 5.5v2M8.5 12.5v3.5"/></symbol>
+      <symbol id="s-kiler" viewBox="0 0 24 24"><path d="M7.5 3h9v3h-9zM8 6c-2 1.2-2.5 2.4-2.5 4.5V18.5a2.5 2.5 0 0 0 2.5 2.5h8a2.5 2.5 0 0 0 2.5-2.5V10.5C18.5 8.4 18 7.2 16 6M5.5 12h13M5.5 17h13"/></symbol>
+      <symbol id="s-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="s-ayar" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></symbol>
+      <symbol id="s-tik" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="s-cop" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.3 11v5.5M13.7 11v5.5"/></symbol>
+      <symbol id="s-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
+    </defs>
+  </svg>
 
   <!-- ÜST BAŞLIK -->
   <header>
-    <h1>🥫 Akıllı Kiler</h1>
-    <button id="kur-butonu" class="kur-butonu gizli">💻 Uygulamayı kur</button>
-    <p id="istatistik" class="istatistik"></p>
-    <p id="hesap-bilgisi" class="istatistik gizli"></p>
-    <button id="ayarlar-butonu" class="ayarlar-butonu" title="Hesap">👤</button>
+    <div class="baslik-ic">
+      <div>
+        <h1>Akıllı Kiler</h1>
+        <p id="istatistik" class="istatistik"></p>
+      </div>
+      <p id="baglanti" class="baglanti" role="status"></p>
+    </div>
   </header>
 
   <!-- ============ GİRİŞ EKRANI (bulut modunda, giriş yapılmamışsa) ============ -->
   <div id="giris-ekrani" class="giris-ekrani gizli">
     <form id="giris-formu" class="giris-kart" autocomplete="on">
-      <h2>🥫 Akıllı Kiler</h2>
+      <h2>Akıllı Kiler</h2>
 
-      <div class="sekmeler">
+      <div class="bolmeli">
         <button type="button" class="sekme secili" data-mod="giris">Giriş yap</button>
         <button type="button" class="sekme" data-mod="kayit">Hesap oluştur</button>
       </div>
 
-      <p id="giris-aciklama" class="giris-aciklama">Rumuzun ve şifrenle gir. Telefondan, bilgisayardan veya tabletten aynı dolabı görürsün.</p>
+      <p id="giris-aciklama" class="ipucu"></p>
 
-      <label for="giris-rumuz">Rumuz</label>
+      <label for="giris-rumuz">E-posta veya rumuz</label>
       <input id="giris-rumuz" name="username" autocomplete="username" autocapitalize="none"
-             spellcheck="false" placeholder="Örn: omer_42" required>
+             spellcheck="false" placeholder="ornek@gmail.com ya da omer_42" required>
 
       <label for="giris-sifre">Şifre</label>
       <input id="giris-sifre" name="password" type="password" autocomplete="current-password"
@@ -49,84 +66,168 @@
       <div id="sifre-tekrar-alani" class="gizli">
         <label for="giris-sifre2">Şifre (tekrar)</label>
         <input id="giris-sifre2" type="password" autocomplete="new-password">
-        <p class="giris-not">⚠️ Şifreni unutma: e-posta istemediğimiz için şifre sıfırlanamaz.</p>
+        <p id="giris-not" class="ipucu"></p>
       </div>
 
-      <button type="submit" id="giris-butonu" class="ana-buton">🔑 Giriş yap</button>
-      <p id="giris-mesaj" class="giris-mesaj"></p>
+      <button type="submit" id="giris-butonu" class="ana-buton">Giriş yap</button>
+      <p id="giris-mesaj" class="giris-mesaj" role="status"></p>
+      <button type="button" id="sifremi-unuttum" class="yazi-buton">Şifremi unuttum</button>
     </form>
   </div>
 
   <main>
     <!-- ============ SAYFA 1: DOLABIM (ürün listesi) ============ -->
-    <section id="sayfa-liste" class="sayfa aktif">
-      <div class="filtreler">
+    <section id="sayfa-liste" class="sayfa aktif" aria-label="Dolabım">
+      <div class="bolmeli" role="group" aria-label="Saklama yerine göre göster">
         <button class="filtre secili" data-filtre="hepsi">Tümü</button>
-        <button class="filtre" data-filtre="buzdolabi">🧊 Buzdolabı</button>
-        <button class="filtre" data-filtre="kiler">🏠 Kiler</button>
+        <button class="filtre" data-filtre="buzdolabi">Buzdolabı</button>
+        <button class="filtre" data-filtre="kiler">Kiler</button>
       </div>
-      <ul id="urun-listesi"></ul>
-      <p id="bos-mesaj" class="bos-mesaj">Henüz ürün yok. Aşağıdan <b>➕ Ekle</b>'ye dokun.</p>
+      <div id="arama-alani" class="arama gizli">
+        <svg class="simge" aria-hidden="true"><use href="#s-ara"/></svg>
+        <input id="arama" type="search" placeholder="Dolapta ara" aria-label="Dolapta ara">
+      </div>
+
+      <div id="urun-listesi"></div>
+
+      <div id="bos-mesaj" class="bos-mesaj gizli">
+        <svg class="simge" aria-hidden="true"><use href="#s-kiler"/></svg>
+        <p id="bos-yazi"></p>
+        <button id="bos-ekle" class="ana-buton">İlk ürünü ekle</button>
+      </div>
     </section>
 
     <!-- ============ SAYFA 2: ÜRÜN EKLE ============ -->
-    <section id="sayfa-ekle" class="sayfa">
-      <form id="ekle-formu" autocomplete="off">
+    <section id="sayfa-ekle" class="sayfa" aria-label="Ürün ekle">
+      <form id="ekle-formu" autocomplete="off" novalidate>
+        <h2>Ürün ekle</h2>
 
         <label for="urun-adi">Ürün adı</label>
-        <input id="urun-adi" list="urun-onerileri" placeholder="Örn: Domates, Yoğurt..." required>
-        <datalist id="urun-onerileri"></datalist>
+        <input id="urun-adi" type="text" placeholder="Yazmaya başla ya da aşağıdan seç" enterkeyhint="done">
+        <div id="urun-onerileri" class="oneriler" role="group" aria-label="Ürün önerileri"></div>
 
         <!-- Veritabanında bulunan ürün için bilgi kutusu -->
         <div id="bilgi-kutusu" class="bilgi-kutusu gizli"></div>
 
-        <label>Nereye koyuyorsun?</label>
-        <div class="secim-grubu">
-          <label class="secim"><input type="radio" name="yer" value="buzdolabi" checked><span>🧊 Buzdolabı</span></label>
-          <label class="secim"><input type="radio" name="yer" value="kiler"><span>🏠 Kiler (oda sıcaklığı)</span></label>
-        </div>
+        <fieldset>
+          <legend>Nereye koyuyorsun?</legend>
+          <div class="secim-grubu">
+            <label class="secim"><input type="radio" name="yer" value="buzdolabi" checked><span><svg class="simge" aria-hidden="true"><use href="#s-dolap"/></svg>Buzdolabı</span></label>
+            <label class="secim"><input type="radio" name="yer" value="kiler"><span><svg class="simge" aria-hidden="true"><use href="#s-kiler"/></svg>Kiler</span></label>
+          </div>
+        </fieldset>
         <div id="yer-uyarisi" class="uyari gizli"></div>
 
         <!-- Sadece taze ürünlerde görünür -->
-        <div id="olgunluk-alani" class="gizli">
-          <label>Olgunluk durumu</label>
+        <fieldset id="olgunluk-alani" class="gizli">
+          <legend>Olgunluk durumu</legend>
           <div class="secim-grubu">
             <label class="secim"><input type="radio" name="olgunluk" value="ham"><span>Ham</span></label>
             <label class="secim"><input type="radio" name="olgunluk" value="olgun" checked><span>Olgun</span></label>
             <label class="secim"><input type="radio" name="olgunluk" value="cokOlgun"><span>Çok olgun</span></label>
           </div>
-        </div>
+        </fieldset>
 
         <label for="skt" id="skt-etiketi">Son kullanma tarihi (SKT)</label>
         <input type="date" id="skt">
 
-        <label class="onay-kutusu">
-          <input type="checkbox" id="acildi">
+        <label class="satir-anahtar">
           <span id="acildi-etiketi">Kapağı açıldı</span>
+          <input type="checkbox" id="acildi" class="anahtar" role="switch">
         </label>
 
         <div id="acilis-alani" class="gizli">
           <label for="acilis-tarihi">Açılış tarihi</label>
           <input type="date" id="acilis-tarihi">
           <label for="acildiktan-gun">Açıldıktan sonra kaç gün içinde tüketilmeli?</label>
-          <input type="number" id="acildiktan-gun" min="0" placeholder="Etikette yazıyorsa onu gir">
+          <input type="number" id="acildiktan-gun" min="0" inputmode="numeric" placeholder="Etikette yazıyorsa onu gir">
         </div>
 
         <label for="miktar">Miktar (isteğe bağlı)</label>
-        <input id="miktar" placeholder="Örn: 1 kg, 2 adet, yarım kavanoz">
+        <input id="miktar" type="text" placeholder="Örn: 1 kg, 2 adet, yarım kavanoz">
 
         <p id="tahmin-sonucu" class="tahmin-sonucu"></p>
+        <p id="form-hatasi" class="form-hatasi" role="alert"></p>
 
-        <button type="submit" class="ana-buton">Kaydet</button>
+        <button type="submit" class="ana-buton">Dolaba ekle</button>
       </form>
+    </section>
+
+    <!-- ============ SAYFA 3: AYARLAR ============ -->
+    <section id="sayfa-ayarlar" class="sayfa" aria-label="Ayarlar">
+      <h2>Ayarlar</h2>
+
+      <div class="ayar-grubu">
+        <h3>Görünüm</h3>
+        <div class="bolmeli" role="group" aria-label="Tema">
+          <button class="tema" data-tema="acik">Açık</button>
+          <button class="tema" data-tema="koyu">Koyu</button>
+          <button class="tema" data-tema="sistem">Otomatik</button>
+        </div>
+      </div>
+
+      <div class="ayar-grubu">
+        <h3>Bildirimler</h3>
+        <label class="satir-anahtar">
+          <span>Son tarih bildirimleri</span>
+          <input type="checkbox" id="bildirim-anahtari" class="anahtar" role="switch">
+        </label>
+        <p id="bildirim-durumu" class="ipucu" role="status"></p>
+        <div id="bildirim-secenekleri" class="gizli">
+          <fieldset>
+            <legend>Ne zaman haber verelim?</legend>
+            <div class="secim-grubu sar">
+              <label class="secim"><input type="checkbox" name="esik" value="30"><span>1 ay kala</span></label>
+              <label class="secim"><input type="checkbox" name="esik" value="5"><span>5 gün kala</span></label>
+              <label class="secim"><input type="checkbox" name="esik" value="3"><span>3 gün kala</span></label>
+              <label class="secim"><input type="checkbox" name="esik" value="1"><span>1 gün kala</span></label>
+              <label class="secim"><input type="checkbox" name="esik" value="0"><span>Son gün</span></label>
+            </div>
+          </fieldset>
+          <button id="bildirim-dene" class="ikinci-buton">Deneme bildirimi gönder</button>
+        </div>
+      </div>
+
+      <div class="ayar-grubu">
+        <h3>Hesap</h3>
+        <p id="hesap-bilgisi" class="hesap-adi"></p>
+        <p id="hesap-ipucu" class="ipucu"></p>
+        <button id="cikis-butonu" class="ikinci-buton gizli">Çıkış yap</button>
+      </div>
+
+      <div class="ayar-grubu">
+        <h3>Uygulama</h3>
+        <button id="kur-butonu" class="ikinci-buton gizli">Uygulamayı bu cihaza kur</button>
+        <p class="ipucu">Sürüm 0.6</p>
+      </div>
     </section>
   </main>
 
-  <!-- ALT MENÜ -->
-  <nav>
-    <button class="menu secili" data-sayfa="sayfa-liste">📋 Dolabım</button>
-    <button class="menu" data-sayfa="sayfa-ekle">➕ Ekle</button>
+  <!-- MENÜ (telefonda altta, bilgisayarda başlıkta) -->
+  <nav aria-label="Menü">
+    <button class="menu secili" data-sayfa="sayfa-liste"><svg class="simge" aria-hidden="true"><use href="#s-dolap"/></svg>Dolabım</button>
+    <button class="menu menu-ekle" data-sayfa="sayfa-ekle"><svg class="simge" aria-hidden="true"><use href="#s-arti"/></svg>Ekle</button>
+    <button class="menu" data-sayfa="sayfa-ayarlar"><svg class="simge" aria-hidden="true"><use href="#s-ayar"/></svg>Ayarlar</button>
   </nav>
+
+  <!-- "Geri al" çubuğu -->
+  <div id="geri-cubugu" class="geri-cubugu" role="status">
+    <span id="geri-yazi"></span>
+    <button id="geri-al">Geri al</button>
+  </div>
+
+  <!-- Açıldıktan sonra kaç gün? (veritabanında süre yoksa sorulur) -->
+  <dialog id="gun-penceresi" aria-labelledby="gun-baslik">
+    <form method="dialog" id="gun-formu">
+      <h2 id="gun-baslik"></h2>
+      <label for="gun-girisi">Açıldıktan sonra kaç gün içinde tüketilmeli?</label>
+      <input id="gun-girisi" type="number" min="0" inputmode="numeric" placeholder="Bilmiyorsan boş bırak">
+      <div class="pencere-butonlar">
+        <button value="vazgec" class="ikinci-buton" formnovalidate>Vazgeç</button>
+        <button value="tamam" class="ana-buton">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Firebase (bulut veritabanı) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -136,6 +237,7 @@
 
   <script src="urunler.js"></script>
   <script src="veri.js"></script>
+  <script src="bildirim.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
